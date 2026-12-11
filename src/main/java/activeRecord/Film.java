@@ -77,4 +77,82 @@ public class Film {
         prep.close();
         return films;
     }
+    public static void createTable() throws SQLException, ClassNotFoundException {
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "CREATE TABLE film ("
+                + "id INT NOT NULL AUTO_INCREMENT, "
+                + "titre VARCHAR(40) NOT NULL, "
+                + "id_rea INT DEFAULT NULL, "
+                + "PRIMARY KEY (id), "
+                + "KEY id_rea (id_rea), "
+                + "CONSTRAINT film_ibfk_1 FOREIGN KEY (id_rea) REFERENCES personne (id))";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.execute();
+        prep.close();
+    }
+
+    public static void deleteTable() throws SQLException, ClassNotFoundException {
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "DROP TABLE IF EXISTS film";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.execute();
+        prep.close();
+    }
+
+    public void delete() throws SQLException, ClassNotFoundException {
+        if (this.id == -1) {
+            return;
+        }
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "DELETE FROM film WHERE id=?";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.setInt(1, this.id);
+        prep.executeUpdate();
+        prep.close();
+        this.id = -1;
+    }
+
+    public void save() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+        if (this.id == -1) {
+            saveNew();
+        } else {
+            update();
+        }
+    }
+
+    private void verifierRealisateur() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+        if (this.id_real == -1 || Personne.findById(this.id_real) == null) {
+            throw new RealisateurAbsentException();
+        }
+    }
+
+    private void saveNew() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+        verifierRealisateur();
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "INSERT INTO film (titre, id_rea) VALUES (?, ?)";
+        PreparedStatement prep = connect.prepareStatement(SQLprep, Statement.RETURN_GENERATED_KEYS);
+        prep.setString(1, this.titre);
+        prep.setInt(2, this.id_real);
+        prep.executeUpdate();
+
+        ResultSet rs = prep.getGeneratedKeys();
+        if (rs.next()) {
+            this.id = rs.getInt(1);
+        }
+        rs.close();
+        prep.close();
+    }
+
+    private void update() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+        verifierRealisateur();
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "UPDATE film SET titre=?, id_rea=? WHERE id=?";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.setString(1, this.titre);
+        prep.setInt(2, this.id_real);
+        prep.setInt(3, this.id);
+        prep.executeUpdate();
+        prep.close();
+    }
+
 }
