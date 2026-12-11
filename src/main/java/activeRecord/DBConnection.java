@@ -33,4 +33,13 @@ public class DBConnection {
 
         return connection;
     }
+
+    public static void setNomDB(String nomDB) throws SQLException {
+        if (connection != null) {
+            connection.close();
+            connection = null;
+        }
+
+        DBConnection.nomDB = nomDB;
+    }
 }
