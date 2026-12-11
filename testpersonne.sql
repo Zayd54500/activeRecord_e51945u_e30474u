@@ -2,8 +2,8 @@
 -- version 5.2.0
 -- https://www.phpmyadmin.net/
 --
--- Hôte : 127.0.0.1
--- Généré le : lun. 21 nov. 2022 à 17:21
+-- Hote : 127.0.0.1
+-- Genere le : lun. 21 nov. 2022 a 17:21
 -- Version du serveur : 10.4.25-MariaDB
 -- Version de PHP : 8.1.10
 
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Base de données : `testpersonne`
+-- Base de donnees : `testpersonne`
 --
 
 -- --------------------------------------------------------
@@ -34,7 +34,7 @@ CREATE TABLE `film` (
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
--- Déchargement des données de la table `film`
+-- Dechargement des donnees de la table `film`
 --
 
 INSERT INTO `film` (`id`, `titre`, `id_rea`) VALUES
@@ -59,7 +59,7 @@ CREATE TABLE `personne` (
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
 --
--- Déchargement des données de la table `personne`
+-- Dechargement des donnees de la table `personne`
 --
 
 INSERT INTO `personne` (`id`, `nom`, `prenom`) VALUES
@@ -69,7 +69,7 @@ INSERT INTO `personne` (`id`, `nom`, `prenom`) VALUES
                                                    (4, 'Fincher', 'David');
 
 --
--- Index pour les tables déchargées
+-- Index pour les tables dechargees
 --
 
 --
@@ -86,7 +86,7 @@ ALTER TABLE `personne`
     ADD PRIMARY KEY (`id`);
 
 --
--- AUTO_INCREMENT pour les tables déchargées
+-- AUTO_INCREMENT pour les tables dechargees
 --
 
 --
@@ -102,7 +102,7 @@ ALTER TABLE `personne`
     MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
--- Contraintes pour les tables déchargées
+-- Contraintes pour les tables dechargees
 --
 
 --

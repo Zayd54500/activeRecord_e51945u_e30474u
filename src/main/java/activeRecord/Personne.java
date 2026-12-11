@@ -1,9 +1,6 @@
 package activeRecord;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 
 public class Personne {
@@ -39,7 +36,7 @@ public class Personne {
 
     @Override
     public String toString() {
-        return "(" +  this.id + ") " + this.nom + ", " + this.prenom;
+        return "(" + this.id + ") " + this.nom + ", " + this.prenom;
     }
 
     public static ArrayList<Personne> findAll() throws SQLException, ClassNotFoundException {
@@ -51,7 +48,7 @@ public class Personne {
         prep.execute();
         ResultSet rs = prep.getResultSet();
 
-        while(rs.next()) {
+        while (rs.next()) {
             String nom = rs.getString("nom");
             String prenom = rs.getString("prenom");
             int id = rs.getInt("id");
@@ -63,7 +60,7 @@ public class Personne {
         }
         rs.close();
         prep.close();
-        return  personnes;
+        return personnes;
     }
 
     public static Personne findById(int id) throws SQLException, ClassNotFoundException {
@@ -71,7 +68,7 @@ public class Personne {
         String SQLprep = "SELECT * FROM personne WHERE id=?;";
         PreparedStatement prep = connect.prepareStatement(SQLprep);
 
-        prep.setInt(1,id);
+        prep.setInt(1, id);
         prep.execute();
 
         ResultSet rs = prep.getResultSet();
@@ -95,7 +92,7 @@ public class Personne {
         String SQLprep = "SELECT * FROM personne WHERE nom=?;";
         PreparedStatement prep = connect.prepareStatement(SQLprep);
 
-        prep.setString(1,nom);
+        prep.setString(1, nom);
         prep.execute();
 
         ResultSet rs = prep.getResultSet();
@@ -109,5 +106,72 @@ public class Personne {
         rs.close();
         prep.close();
         return personnes;
+    }
+    public static void createTable() throws SQLException, ClassNotFoundException {
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "CREATE TABLE personne ("
+                + "id INT NOT NULL AUTO_INCREMENT, "
+                + "nom VARCHAR(40) NOT NULL, "
+                + "prenom VARCHAR(40) NOT NULL, "
+                + "PRIMARY KEY (id))";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.execute();
+        prep.close();
+    }
+
+    public static void deleteTable() throws SQLException, ClassNotFoundException {
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "DROP TABLE IF EXISTS personne";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.execute();
+        prep.close();
+    }
+
+    public void delete() throws SQLException, ClassNotFoundException {
+        if (this.id == -1) {
+            return;
+        }
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "DELETE FROM personne WHERE id=?";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.setInt(1, this.id);
+        prep.executeUpdate();
+        prep.close();
+        this.id = -1;
+    }
+
+    public void save() throws SQLException, ClassNotFoundException {
+        if (this.id == -1) {
+            saveNew();
+        } else {
+            update();
+        }
+    }
+
+    private void saveNew() throws SQLException, ClassNotFoundException {
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "INSERT INTO personne (nom, prenom) VALUES (?, ?)";
+        PreparedStatement prep = connect.prepareStatement(SQLprep, Statement.RETURN_GENERATED_KEYS);
+        prep.setString(1, this.nom);
+        prep.setString(2, this.prenom);
+        prep.executeUpdate();
+
+        ResultSet rs = prep.getGeneratedKeys();
+        if (rs.next()) {
+            this.id = rs.getInt(1);
+        }
+        rs.close();
+        prep.close();
+    }
+
+    private void update() throws SQLException, ClassNotFoundException {
+        Connection connect = DBConnection.getConnection();
+        String SQLprep = "UPDATE personne SET nom=?, prenom=? WHERE id=?";
+        PreparedStatement prep = connect.prepareStatement(SQLprep);
+        prep.setString(1, this.nom);
+        prep.setString(2, this.prenom);
+        prep.setInt(3, this.id);
+        prep.executeUpdate();
+        prep.close();
     }
 }
