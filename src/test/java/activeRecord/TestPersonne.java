@@ -9,23 +9,43 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TestPersonne {
     @BeforeEach
-    public void setUp() throws SQLException, ClassNotFoundException {
-        DBConnection.setNomDB("testpersonne");
+    public void setUp() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+        DBConnection.setNomDB("testpersonne2");
+
+        Film.deleteTable();
         Personne.deleteTable();
         Personne.createTable();
+
         Personne spielberg = new Personne("Spielberg", "Steven");
         Personne scott = new Personne("Scott", "Ridley");
         Personne kubrick = new Personne("Kubrick", "Stanley");
         Personne fincher = new Personne("Fincher", "David");
+
         spielberg.save(); scott.save(); kubrick.save(); fincher.save();
+        scott.save();
+        kubrick.save();
+        fincher.save();
+
+        Film.createTable();
+
+        new Film("Arche perdue", spielberg).save();
+        new Film("Alien", scott).save();
+        new Film("Temple Maudit", spielberg).save();
+        new Film("Blade Runner", scott).save();
+        new Film("Alien3", fincher).save();
+        new Film("Fight Club", fincher).save();
+        new Film("Orange Mecanique", kubrick).save();
+
     }
     @AfterEach
     public void fin() throws SQLException, ClassNotFoundException{
+        Film.deleteTable();
         Personne.deleteTable();
+        DBConnection.setNomDB("testpersonne");
     }
     @Test
     public void testFindAllPersonne() throws SQLException, ClassNotFoundException {
-        DBConnection.setNomDB("testpersonne");
+        DBConnection.setNomDB("testpersonne2");
         ArrayList<Personne> personnes = Personne.findAll();
 
         assertNotNull(personnes);
@@ -34,7 +54,7 @@ public class TestPersonne {
 
     @Test
     public void testFindByIdPersonne() throws SQLException, ClassNotFoundException {
-        DBConnection.setNomDB("testpersonne");
+        DBConnection.setNomDB("testpersonne2");
         Personne p = Personne.findById(1);
 
         assertNotNull(p);
@@ -45,14 +65,14 @@ public class TestPersonne {
 
     @Test
     public void testFindByIdInnexistantPersonne() throws SQLException, ClassNotFoundException {
-        DBConnection.setNomDB("testpersonne");
+        DBConnection.setNomDB("testpersonne2");
         Personne p = Personne.findById(999);
         assertNull(p);
     }
 
     @Test
     public void testFindByNamePersonne() throws SQLException, ClassNotFoundException {
-        DBConnection.setNomDB("testpersonne");
+        DBConnection.setNomDB("testpersonne2");
         ArrayList<Personne> personnes = Personne.findByName("Fincher");
 
         assertEquals(1, personnes.size());
@@ -63,7 +83,7 @@ public class TestPersonne {
 
     @Test
     public void testFindByNameInnexistantPersonne() throws SQLException, ClassNotFoundException {
-        DBConnection.setNomDB("testpersonne");
+        DBConnection.setNomDB("testpersonne2");
         ArrayList<Personne> personnes = Personne.findByName("Inconnu");
 
         assertNotNull(personnes);
@@ -101,11 +121,15 @@ public class TestPersonne {
 
     @Test
     public void testDeletePersonne() throws Exception {
-        Personne p = Personne.findById(3);
+        Personne p = new Personne("Nolan", "Christopher");
+        p.save();
+
+        int id = p.getId();
         p.delete();
+
         assertEquals(-1, p.getId());
-        assertNull(Personne.findById(3));
-        assertEquals(3, Personne.findAll().size());
+        assertNull(Personne.findById(id));
+        assertEquals(4, Personne.findAll().size());
     }
 
     @Test
