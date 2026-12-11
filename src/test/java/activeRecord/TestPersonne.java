@@ -115,4 +115,98 @@ public class TestPersonne {
         assertEquals(-1, p.getId());
         assertEquals(4, Personne.findAll().size());
     }
+    @Test
+    public void testFindByIdFilm() throws Exception {
+        Film f = Film.findById(1);
+        assertEquals("Arche perdue", f.getTitre());
+        assertEquals(1, f.getId_real());
+    }
+
+    @Test
+    public void testFindByIdInexistantFilm() throws Exception {
+        assertNull(Film.findById(999));
+    }
+
+    @Test
+    public void testGetRealisateur() throws Exception {
+        Personne r = Film.findById(2).getRealisateur();
+        assertEquals("Scott", r.getNom());
+    }
+
+    @Test
+    public void testFindByRealisateur() throws Exception {
+        ArrayList<Film> films = Film.findByRealisateur(Personne.findById(1));
+        assertEquals(2, films.size());
+        assertEquals("Arche perdue", films.get(0).getTitre());
+        assertEquals("Temple Maudit", films.get(1).getTitre());
+    }
+
+    @Test
+    public void testFindByRealisateurNonSauve() throws Exception {
+        assertTrue(Film.findByRealisateur(new Personne("Nolan", "Christopher")).isEmpty());
+    }
+
+    @Test
+    public void testSaveNewFilm() throws Exception {
+        Film f = new Film("Les Dents de la mer", Personne.findById(1));
+        f.save();
+        assertEquals(8, f.getId());
+        assertEquals("Les Dents de la mer", Film.findById(8).getTitre());
+    }
+
+    @Test
+    public void testSaveUpdateFilm() throws Exception {
+        Film f = Film.findById(5);
+        f.setTitre("Alien 3");
+        f.setRealisateur(Personne.findById(2));
+        f.save();
+        assertEquals("Alien 3", Film.findById(5).getTitre());
+        assertEquals(2, Film.findById(5).getId_real());
+    }
+
+    // 12.2 / 12.4 : réalisateur construit hors de la base
+    @Test
+    public void testSaveRealisateurAbsent() {
+        Film f = new Film("Inception", new Personne("Nolan", "Christopher"));
+        assertThrows(RealisateurAbsentException.class, f::save);
+        assertEquals(-1, f.getId());
+    }
+
+    @Test
+    public void testSaveApresSauvegardeDuRealisateur() throws Exception {
+        Personne nolan = new Personne("Nolan", "Christopher");
+        nolan.save();
+        Film f = new Film("Inception", nolan);
+        f.save();
+        assertNotEquals(-1, f.getId());
+    }
+
+    @Test
+    public void testUpdateRealisateurAbsent() throws Exception {
+        Film f = Film.findById(1);
+        f.setRealisateur(new Personne("Nolan", "Christopher"));
+        assertThrows(RealisateurAbsentException.class, f::save);
+    }
+
+    @Test
+    public void testSaveRealisateurSupprimeDepuis() throws Exception {
+        Personne nolan = new Personne("Nolan", "Christopher");
+        nolan.save();
+        Film f = new Film("Inception", nolan);
+        nolan.delete();
+        assertThrows(RealisateurAbsentException.class, f::save);
+    }
+
+    @Test
+    public void testDeleteFilm() throws Exception {
+        Film f = Film.findById(7);
+        f.delete();
+        assertEquals(-1, f.getId());
+        assertNull(Film.findById(7));
+    }
+
+    @Test
+    public void testDeleteRealisateurAvecFilmsInterdit() throws Exception {
+        assertThrows(SQLException.class, () -> Personne.findById(1).delete());
+    }
 }
