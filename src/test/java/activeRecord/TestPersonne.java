@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 public class TestPersonne {
     @BeforeEach
-    public void setUp() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+    public void setUp() throws SQLException, RealisateurAbsentException {
         DBConnection.setNomDB("testpersonne2");
 
         Film.deleteTable();
@@ -38,13 +38,13 @@ public class TestPersonne {
 
     }
     @AfterEach
-    public void fin() throws SQLException, ClassNotFoundException{
+    public void fin() throws SQLException{
         Film.deleteTable();
         Personne.deleteTable();
         DBConnection.setNomDB("testpersonne");
     }
     @Test
-    public void testFindAllPersonne() throws SQLException, ClassNotFoundException {
+    public void testFindAllPersonne() throws SQLException {
         DBConnection.setNomDB("testpersonne2");
         ArrayList<Personne> personnes = Personne.findAll();
 
@@ -53,7 +53,7 @@ public class TestPersonne {
     }
 
     @Test
-    public void testFindByIdPersonne() throws SQLException, ClassNotFoundException {
+    public void testFindByIdPersonne() throws SQLException {
         DBConnection.setNomDB("testpersonne2");
         Personne p = Personne.findById(1);
 
@@ -64,14 +64,14 @@ public class TestPersonne {
     }
 
     @Test
-    public void testFindByIdInnexistantPersonne() throws SQLException, ClassNotFoundException {
+    public void testFindByIdInnexistantPersonne() throws SQLException {
         DBConnection.setNomDB("testpersonne2");
         Personne p = Personne.findById(999);
         assertNull(p);
     }
 
     @Test
-    public void testFindByNamePersonne() throws SQLException, ClassNotFoundException {
+    public void testFindByNamePersonne() throws SQLException {
         DBConnection.setNomDB("testpersonne2");
         ArrayList<Personne> personnes = Personne.findByName("Fincher");
 
@@ -82,7 +82,7 @@ public class TestPersonne {
     }
 
     @Test
-    public void testFindByNameInnexistantPersonne() throws SQLException, ClassNotFoundException {
+    public void testFindByNameInnexistantPersonne() throws SQLException {
         DBConnection.setNomDB("testpersonne2");
         ArrayList<Personne> personnes = Personne.findByName("Inconnu");
 

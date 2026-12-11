@@ -39,7 +39,7 @@ public class Personne {
         return "(" + this.id + ") " + this.nom + ", " + this.prenom;
     }
 
-    public static ArrayList<Personne> findAll() throws SQLException, ClassNotFoundException {
+    public static ArrayList<Personne> findAll() throws SQLException {
         ArrayList<Personne> personnes = new ArrayList<>();
         Connection connect = DBConnection.getConnection();
         String SQLPrep = "SELECT * FROM personne";
@@ -63,7 +63,7 @@ public class Personne {
         return personnes;
     }
 
-    public static Personne findById(int id) throws SQLException, ClassNotFoundException {
+    public static Personne findById(int id) throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "SELECT * FROM personne WHERE id=?;";
         PreparedStatement prep = connect.prepareStatement(SQLprep);
@@ -85,7 +85,7 @@ public class Personne {
         return p;
     }
 
-    public static ArrayList<Personne> findByName(String nom) throws SQLException, ClassNotFoundException {
+    public static ArrayList<Personne> findByName(String nom) throws SQLException {
         ArrayList<Personne> personnes = new ArrayList<>();
         Connection connect = DBConnection.getConnection();
 
@@ -107,7 +107,7 @@ public class Personne {
         prep.close();
         return personnes;
     }
-    public static void createTable() throws SQLException, ClassNotFoundException {
+    public static void createTable() throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "CREATE TABLE personne ("
                 + "id INT NOT NULL AUTO_INCREMENT, "
@@ -119,7 +119,7 @@ public class Personne {
         prep.close();
     }
 
-    public static void deleteTable() throws SQLException, ClassNotFoundException {
+    public static void deleteTable() throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "DROP TABLE IF EXISTS personne";
         PreparedStatement prep = connect.prepareStatement(SQLprep);
@@ -127,7 +127,7 @@ public class Personne {
         prep.close();
     }
 
-    public void delete() throws SQLException, ClassNotFoundException {
+    public void delete() throws SQLException {
         if (this.id == -1) {
             return;
         }
@@ -140,7 +140,7 @@ public class Personne {
         this.id = -1;
     }
 
-    public void save() throws SQLException, ClassNotFoundException {
+    public void save() throws SQLException {
         if (this.id == -1) {
             saveNew();
         } else {
@@ -148,7 +148,7 @@ public class Personne {
         }
     }
 
-    private void saveNew() throws SQLException, ClassNotFoundException {
+    private void saveNew() throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "INSERT INTO personne (nom, prenom) VALUES (?, ?)";
         PreparedStatement prep = connect.prepareStatement(SQLprep, Statement.RETURN_GENERATED_KEYS);
@@ -164,7 +164,7 @@ public class Personne {
         prep.close();
     }
 
-    private void update() throws SQLException, ClassNotFoundException {
+    private void update() throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "UPDATE personne SET nom=?, prenom=? WHERE id=?";
         PreparedStatement prep = connect.prepareStatement(SQLprep);

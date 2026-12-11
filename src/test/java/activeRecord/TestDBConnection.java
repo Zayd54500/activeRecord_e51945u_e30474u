@@ -7,7 +7,7 @@ import java.sql.SQLException;
 
 public class TestDBConnection {
     @Test
-    public void testSingleton() throws SQLException, ClassNotFoundException {
+    public void testSingleton() throws SQLException {
         Connection c1 = DBConnection.getConnection();
         Connection c2 = DBConnection.getConnection();
 
@@ -16,7 +16,7 @@ public class TestDBConnection {
     }
 
     @Test
-    public void testChangementDB() throws SQLException, ClassNotFoundException {
+    public void testChangementDB() throws SQLException {
         DBConnection.setNomDB("testpersonne");
         Connection c1 = DBConnection.getConnection();
         DBConnection.setNomDB("testpersonne2");

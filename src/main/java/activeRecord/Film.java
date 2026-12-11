@@ -44,7 +44,7 @@ public class Film {
         this.id_real = p.getId();
     }
 
-    public static Film findById(int id) throws SQLException, ClassNotFoundException {
+    public static Film findById(int id) throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "SELECT * FROM film WHERE id=?";
         PreparedStatement prep = connect.prepareStatement(SQLprep);
@@ -59,11 +59,11 @@ public class Film {
         return f;
     }
 
-    public Personne getRealisateur() throws SQLException, ClassNotFoundException {
+    public Personne getRealisateur() throws SQLException {
         return Personne.findById(this.id_real);
     }
 
-    public static ArrayList<Film> findByRealisateur(Personne p) throws SQLException, ClassNotFoundException {
+    public static ArrayList<Film> findByRealisateur(Personne p) throws SQLException {
         ArrayList<Film> films = new ArrayList<>();
         Connection connect = DBConnection.getConnection();
         String SQLprep = "SELECT * FROM film WHERE id_rea=?";
@@ -77,7 +77,7 @@ public class Film {
         prep.close();
         return films;
     }
-    public static void createTable() throws SQLException, ClassNotFoundException {
+    public static void createTable() throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "CREATE TABLE film ("
                 + "id INT NOT NULL AUTO_INCREMENT, "
@@ -91,7 +91,7 @@ public class Film {
         prep.close();
     }
 
-    public static void deleteTable() throws SQLException, ClassNotFoundException {
+    public static void deleteTable() throws SQLException {
         Connection connect = DBConnection.getConnection();
         String SQLprep = "DROP TABLE IF EXISTS film";
         PreparedStatement prep = connect.prepareStatement(SQLprep);
@@ -99,7 +99,7 @@ public class Film {
         prep.close();
     }
 
-    public void delete() throws SQLException, ClassNotFoundException {
+    public void delete() throws SQLException {
         if (this.id == -1) {
             return;
         }
@@ -112,7 +112,7 @@ public class Film {
         this.id = -1;
     }
 
-    public void save() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+    public void save() throws SQLException, RealisateurAbsentException {
         if (this.id == -1) {
             saveNew();
         } else {
@@ -120,13 +120,13 @@ public class Film {
         }
     }
 
-    private void verifierRealisateur() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+    private void verifierRealisateur() throws SQLException, RealisateurAbsentException {
         if (this.id_real == -1 || Personne.findById(this.id_real) == null) {
             throw new RealisateurAbsentException();
         }
     }
 
-    private void saveNew() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+    private void saveNew() throws SQLException, RealisateurAbsentException {
         verifierRealisateur();
         Connection connect = DBConnection.getConnection();
         String SQLprep = "INSERT INTO film (titre, id_rea) VALUES (?, ?)";
@@ -143,7 +143,7 @@ public class Film {
         prep.close();
     }
 
-    private void update() throws SQLException, ClassNotFoundException, RealisateurAbsentException {
+    private void update() throws SQLException, RealisateurAbsentException {
         verifierRealisateur();
         Connection connect = DBConnection.getConnection();
         String SQLprep = "UPDATE film SET titre=?, id_rea=? WHERE id=?";

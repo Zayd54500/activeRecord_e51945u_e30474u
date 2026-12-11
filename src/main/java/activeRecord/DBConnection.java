@@ -17,9 +17,13 @@ public class DBConnection {
     private DBConnection() {
     }
 
-    public static Connection getConnection() throws SQLException, ClassNotFoundException {
+    public static Connection getConnection() throws SQLException {
         if (connection == null) {
-            Class.forName("com.mysql.cj.jdbc.Driver");
+            try {
+                Class.forName("com.mysql.cj.jdbc.Driver");
+            } catch (ClassNotFoundException e) {
+                throw new SQLException("Erreur lors du chargement du driver MYSQL", e);
+            }
 
             Properties connectionProps = new Properties();
             connectionProps.put("user", userName);
